@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgriOptimize | Smart Agriculture Optimization</title>
+    <meta name="description" content="AgriOptimize is a web-based tool for optimizing crop allocation and resource management on farms using linear programming and the Simplex method.By mohamed gamal,mohamed rafat,ahmed nemr,moustafa eid" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <div class="app">
+      <aside class="side">
+        <div class="brand">
+          <div class="logo">♧</div>
+          <div><b>AgriOptimize</b><small>SMART FARMING TOOLS</small></div>
+        </div>
+        <div>
+          <div class="navlabel">WORKSPACE</div>
+          <nav class="nav">
+            <button class="active" data-page="dashboard">
+              <span>▦</span>Dashboard</button
+            ><button data-page="crops"><span>♧</span>Crops</button
+            ><button data-page="resources"><span>◈</span>Resources</button
+            ><button data-page="results"><span>▥</span>Results</button>
+          </nav>
+        </div>
+        <div class="tip">
+          <b>Optimization tip</b>Change crop profits or resource limits, then
+          solve again to see how the optimal plan changes.
+        </div>
+      </aside>
+      <main class="main">
+        <header class="top">
+          <div class="muted">Workspace / <b id="crumb">Dashboard</b></div>
+          <div class="user"><span class="avatar">F</span>Farm Manager</div>
+        </header>
+        <div class="content">
+          <section class="page active" id="dashboard">
+            <div class="head">
+              <div>
+                <div class="eyebrow">OVERVIEW</div>
+                <h1>Farm optimization dashboard</h1>
+                <p class="sub">
+                  Plan crops, manage limited resources, and maximize farm
+                  profit.
+                </p>
+              </div>
+              <div class="actions">
+                <button class="btn" id="reset">↺ Reset sample</button
+                ><button class="btn primary" id="solveDash">
+                  ⚡ Run optimization
+                </button>
+              </div>
+            </div>
+            <div class="grid stats">
+              <div class="card">
+                <div class="statline">
+                  Active crops <span class="ico">♧</span>
+                </div>
+                <div class="value" id="statCrops">—</div>
+                <div class="foot">Crops in your model</div>
+              </div>
+              <div class="card">
+                <div class="statline">Resources <span class="ico">◈</span></div>
+                <div class="value" id="statResources"></div>
+                <div class="foot">Available resource limits</div>
+              </div>
+              <div class="card">
+                <div class="statline">
+                  Maximum profit <span class="ico">↗</span>
+                </div>
+                <div class="value" id="statProfit">—</div>
+                <div class="foot">Latest solution</div>
+              </div>
+              <div class="card">
+                <div class="statline">
+                  Land allocated <span class="ico">⌂</span>
+                </div>
+                <div class="value" id="statLand">—</div>
+                <div class="foot">Hectares used</div>
+              </div>
+            </div>
+            <div class="grid two">
+              <div class="card">
+                <h3 class="sectiontitle">Current crop plan</h3>
+                <p class="desc">Optimal area allocated to each crop.</p>
+                <div id="plan" class="empty">
+                  <b>No solution yet</b>Run optimization to generate your crop
+                  plan.
+                </div>
+              </div>
+              <div class="card">
+                <h3 class="sectiontitle">Profit distribution</h3>
+                <p class="desc">Contribution of each crop to total profit.</p>
+                <div class="chart"><canvas id="dashChart"></canvas></div>
+              </div>
+            </div>
+            <div class="card" style="margin-top: 16px">
+              <h3 class="sectiontitle">How it works</h3>
+              <p class="desc" style="margin: 0">
+                1. Add crops and profit per hectare. 2. Define resource limits
+                and consumption. 3. Run Simplex. 4. Review allocation, slack
+                resources, and tableau iterations.
+              </p>
+            </div>
+          </section>
+          <section class="page" id="crops">
+            <div class="head">
+              <div>
+                <div class="eyebrow">MODEL INPUTS / STEP 01</div>
+                <h1>Crop management</h1>
+                <p class="sub">
+                  Add crops and define their profit per hectare.
+                </p>
+              </div>
+              <button class="btn primary" id="addCrop">＋ Add crop</button>
+            </div>
+            <div class="card">
+              <div class="editorhead">
+                <div>
+                  <h3 class="sectiontitle">Crop catalogue</h3>
+                  <p class="desc" style="margin: 3px 0 0">
+                    Money values are in thousand EGP per hectare.
+                  </p>
+                </div>
+                <span class="pill" id="cropCount">number of CROPS</span>
+              </div>
+              <div class="tablewrap"><table id="cropTable"></table></div>
+              <p class="hint">
+                Each crop becomes a decision variable in the mathematical model.
+              </p>
+            </div>
+          </section>
+          <section class="page" id="resources">
+            <div class="head">
+              <div>
+                <div class="eyebrow">MODEL INPUTS / STEP 02</div>
+                <h1>Resource constraints</h1>
+                <p class="sub">
+                  Set resource availability and crop consumption per hectare.
+                </p>
+              </div>
+              <button class="btn primary" id="addResource">
+                ＋ Add resource
+              </button>
+            </div>
+            <div class="card">
+              <div class="editorhead">
+                <div>
+                  <h3 class="sectiontitle">Available resources</h3>
+                  <p class="desc" style="margin: 3px 0 0">
+                    Each resource creates one ≤ constraint.
+                  </p>
+                </div>
+                <span class="pill" id="resourceCount">4 RESOURCES</span>
+              </div>
+              <div id="resourceEditor"></div>
+              <p class="hint">
+                Keep units consistent. Example: water in 1,000 m³ and budget in
+                1,000 EGP.
+              </p>
+            </div>
+          </section>
+          <section class="page" id="results">
+            <div class="head">
+              <div>
+                <div class="eyebrow">OPTIMIZATION / STEP 03</div>
+                <h1>Optimization results</h1>
+                <p class="sub">
+                  Solve the model and inspect Simplex iterations.
+                </p>
+              </div>
+              <button class="btn primary" id="solveResults">
+                ⚡ Solve model
+              </button>
+            </div>
+            <div id="message" class="notice">
+              Results will appear after you run the solver.
+            </div>
+            <div id="result">
+              <div class="card empty">
+                <b>Waiting for optimization</b>Run the solver to calculate the
+                optimal crop allocation.
+              </div>
+            </div>
+          </section>
+          <div class="footer">
+            AgriOptimize · Operations Research (1) · Linear Programming with
+            Simplex
+          </div>
+        </div>
+      </main>
+    </div>
+    <script src="script.js"></script>
+  </body>
+</html>
